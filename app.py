@@ -12,9 +12,10 @@ st.set_page_config(
 
 @st.cache_data
 def load_data():
-    movies = pd.read_csv("cleaned_movies.csv")
+    movies = pd.read_csv("cleaned_movies_with_posters.csv")
     movies = movies.dropna(subset=['title', 'genres', 'overview'])
     movies = movies.reset_index(drop=True)
+
     movies['combined_features'] = (
         movies['genres'] + " " +
         movies['genres'] + " " +
@@ -34,7 +35,6 @@ def create_model():
     matrix = tfidf.fit_transform(
         movies['combined_features']
     )
-
     return matrix
 
 movies = load_data()
@@ -72,7 +72,17 @@ if st.button("Recommend Movies", type="primary"):
     for i, score in similar_movies:
         if i != index:
             count += 1
-            st.write(f"**{count}. {movies.iloc[i]['title']}**")
+
+            movie = movies.iloc[i]
+
+            st.markdown(f"### {count}. {movie['title']}")
+
+            poster = movie.get('Poster_Url')
+
+            if pd.notna(poster) and str(poster).startswith("http"):
+                st.image(poster, width=180)
+            else:
+                st.write("Poster not available.")
 
         if count == 5:
             break
