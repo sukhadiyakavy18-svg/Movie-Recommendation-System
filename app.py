@@ -10,9 +10,18 @@ st.set_page_config(
     layout="centered"
 )
 
+
 @st.cache_data
 def load_data():
     movies = pd.read_csv("cleaned_movies_with_posters.csv")
+
+    movies.columns = movies.columns.str.strip().str.lower()
+
+    movies = movies.rename(columns={
+        'genre': 'genres',
+        'poster_url': 'poster_url'
+    })
+
     movies = movies.dropna(subset=['title', 'genres', 'overview'])
     movies = movies.reset_index(drop=True)
 
@@ -21,7 +30,9 @@ def load_data():
         movies['genres'] + " " +
         movies['overview']
     )
+
     return movies
+
 
 @st.cache_resource
 def create_model():
@@ -74,15 +85,16 @@ if st.button("Recommend Movies", type="primary"):
             count += 1
 
             movie = movies.iloc[i]
-
+          
             st.markdown(f"### {count}. {movie['title']}")
 
-            poster = movie.get('Poster_Url')
+            poster = movie.get('poster_url')
 
             if pd.notna(poster) and str(poster).startswith("http"):
                 st.image(poster, width=180)
             else:
                 st.write("Poster not available.")
+
 
         if count == 5:
             break
